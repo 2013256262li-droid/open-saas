@@ -213,6 +213,12 @@ export function getSubscriptionBasePlanIds(): BasePaymentPlanId[] {
     .map((plan) => plan.id);
 }
 
+export function getCreditsBasePlanIds(): BasePaymentPlanId[] {
+  return Object.values(basePaymentPlans)
+    .filter((plan) => plan.effect.kind === "credits")
+    .map((plan) => plan.id);
+}
+
 export function isSubscriptionPlan(planId: PaymentPlanId | BasePaymentPlanId): boolean {
   const baseId = getBasePlanId(planId);
   return planConfigs[baseId].effect.kind === "subscription";
