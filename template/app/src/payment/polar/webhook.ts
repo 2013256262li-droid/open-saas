@@ -89,31 +89,30 @@ async function handleOrderPaid(
     order.productId,
   );
 
-  switch (paymentPlanId) {
-    case PaymentPlanId.Credits10:
-      await updateUserCredits(
-        {
-          paymentProcessorUserId: order.customerId,
-          numOfCreditsPurchased: paymentPlans[paymentPlanId].effect.amount,
-          datePaid: order.createdAt,
-        },
-        userDelegate,
-      );
-      break;
-    case PaymentPlanId.Hobby:
-    case PaymentPlanId.Pro:
-      await updateUserSubscription(
-        {
-          paymentProcessorUserId: order.customerId,
-          paymentPlanId,
-          subscriptionStatus: OpenSaasSubscriptionStatus.Active,
-          datePaid: order.createdAt,
-        },
-        userDelegate,
-      );
-      break;
-    default:
-      assertUnreachable(paymentPlanId);
+  if (isCreditsPlan(paymentPlanId)) {
+    if (paymentPlans[paymentPlanId].effect.kind !== "credits") {
+      throw new Error(`Expected credits plan but got: ${paymentPlanId}`);
+    }
+    await updateUserCredits(
+      {
+        paymentProcessorUserId: order.customerId,
+        numOfCreditsPurchased: paymentPlans[paymentPlanId].effect.amount,
+        datePaid: order.createdAt,
+      },
+      userDelegate,
+    );
+  } else if (isSubscriptionPlan(paymentPlanId)) {
+    await updateUserSubscription(
+      {
+        paymentProcessorUserId: order.customerId,
+        paymentPlanId,
+        subscriptionStatus: OpenSaasSubscriptionStatus.Active,
+        datePaid: order.createdAt,
+      },
+      userDelegate,
+    );
+  } else {
+    assertUnreachable(paymentPlanId);
   }
 }
 

@@ -22,6 +22,7 @@ import {
   BasePaymentPlanId,
   BillingInterval,
   bestDealBasePlanId,
+  getCreditsBasePlanIds,
   getDiscountDisplayText,
   getFormattedPrice,
   getMonthlyEquivalentPrice,
@@ -29,14 +30,10 @@ import {
   getPricePeriodLabel,
   getSubscriptionBasePlanIds,
   isCreditsPlan,
-  isSubscriptionPlan,
-  PaymentPlanId,
   planConfigs,
   prettyPaymentPlanName,
   SubscriptionStatus,
 } from "./plans";
-
-type DisplayPlanType = "subscription" | "credits";
 
 const PricingPage = () => {
   const [billingInterval, setBillingInterval] = useState<BillingInterval>(BillingInterval.Monthly);
@@ -121,7 +118,7 @@ const PricingPage = () => {
   };
 
   const subscriptionBasePlanIds = getSubscriptionBasePlanIds();
-  const creditsBasePlanIds = Object.values(BasePaymentPlanId).filter(isCreditsPlan);
+  const creditsBasePlanIds = getCreditsBasePlanIds();
 
   const renderBillingToggle = () => (
     <div className="mt-12 flex items-center justify-center gap-4">
