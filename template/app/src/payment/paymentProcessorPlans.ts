@@ -8,7 +8,9 @@ import { type PaymentPlan, PaymentPlanId } from "./plans";
  */
 export const paymentProcessorPlanIds = {
   [PaymentPlanId.Hobby]: env.PAYMENTS_HOBBY_SUBSCRIPTION_PLAN_ID,
+  [PaymentPlanId.HobbyYearly]: env.PAYMENTS_HOBBY_SUBSCRIPTION_YEARLY_PLAN_ID || env.PAYMENTS_HOBBY_SUBSCRIPTION_PLAN_ID,
   [PaymentPlanId.Pro]: env.PAYMENTS_PRO_SUBSCRIPTION_PLAN_ID,
+  [PaymentPlanId.ProYearly]: env.PAYMENTS_PRO_SUBSCRIPTION_YEARLY_PLAN_ID || env.PAYMENTS_PRO_SUBSCRIPTION_PLAN_ID,
   [PaymentPlanId.Credits10]: env.PAYMENTS_CREDITS_10_PLAN_ID,
 } as const satisfies Record<PaymentPlanId, string>;
 

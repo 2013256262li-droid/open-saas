@@ -7,7 +7,7 @@ import { emailSender } from "wasp/server/email";
 import { assertUnreachable } from "../../shared/utils";
 import { UnhandledWebhookEventError } from "../errors";
 import { getPaymentPlanIdByPaymentProcessorPlanId } from "../paymentProcessorPlans";
-import { PaymentPlanId, paymentPlans, SubscriptionStatus } from "../plans";
+import { isCreditsPlan, isSubscriptionPlan, PaymentPlanId, paymentPlans, SubscriptionStatus } from "../plans";
 import { updateUserCredits, updateUserSubscription } from "../user";
 import { stripeClient } from "./stripeClient";
 
@@ -102,31 +102,30 @@ async function handleInvoicePaid(
     getInvoicePriceId(invoice),
   );
 
-  switch (paymentPlanId) {
-    case PaymentPlanId.Credits10:
-      await updateUserCredits(
-        {
-          paymentProcessorUserId: customerId,
-          datePaid: invoicePaidAtDate,
-          numOfCreditsPurchased: paymentPlans[paymentPlanId].effect.amount,
-        },
-        prismaUserDelegate,
-      );
-      break;
-    case PaymentPlanId.Pro:
-    case PaymentPlanId.Hobby:
-      await updateUserSubscription(
-        {
-          paymentProcessorUserId: customerId,
-          datePaid: invoicePaidAtDate,
-          paymentPlanId,
-          subscriptionStatus: SubscriptionStatus.Active,
-        },
-        prismaUserDelegate,
-      );
-      break;
-    default:
-      assertUnreachable(paymentPlanId);
+  if (isCreditsPlan(paymentPlanId)) {
+    if (paymentPlans[paymentPlanId].effect.kind !== "credits") {
+      throw new Error(`Expected credits plan but got: ${paymentPlanId}`);
+    }
+    await updateUserCredits(
+      {
+        paymentProcessorUserId: customerId,
+        datePaid: invoicePaidAtDate,
+        numOfCreditsPurchased: paymentPlans[paymentPlanId].effect.amount,
+      },
+      prismaUserDelegate,
+    );
+  } else if (isSubscriptionPlan(paymentPlanId)) {
+    await updateUserSubscription(
+      {
+        paymentProcessorUserId: customerId,
+        datePaid: invoicePaidAtDate,
+        paymentPlanId,
+        subscriptionStatus: SubscriptionStatus.Active,
+      },
+      prismaUserDelegate,
+    );
+  } else {
+    assertUnreachable(paymentPlanId);
   }
 }
 
