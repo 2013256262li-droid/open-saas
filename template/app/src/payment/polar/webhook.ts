@@ -11,6 +11,8 @@ import { UnhandledWebhookEventError } from "../errors";
 import { getPaymentPlanIdByPaymentProcessorPlanId } from "../paymentProcessorPlans";
 import {
   SubscriptionStatus as OpenSaasSubscriptionStatus,
+  isCreditsPlan,
+  isSubscriptionPlan,
   PaymentPlanId,
   paymentPlans,
 } from "../plans";
